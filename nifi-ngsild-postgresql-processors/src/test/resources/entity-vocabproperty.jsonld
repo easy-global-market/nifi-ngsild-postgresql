@@ -1,0 +1,14 @@
+[
+  {
+    "id": "urn:ngsi-ld:Device:001",
+    "type": "Device",
+    "category": {
+      "type": "VocabProperty",
+      "vocab": "urn:ngsi-ld:Category:sensor"
+    },
+    "tags": {
+      "type": "VocabProperty",
+      "vocab": ["urn:ngsi-ld:Tag:outdoor", "urn:ngsi-ld:Tag:solar"]
+    }
+  }
+]

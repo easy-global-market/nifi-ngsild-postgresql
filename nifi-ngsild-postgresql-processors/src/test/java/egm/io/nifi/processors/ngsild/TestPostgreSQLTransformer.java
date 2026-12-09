@@ -242,6 +242,20 @@ public class TestPostgreSQLTransformer {
     }
 
     @Test
+    public void testListOfFieldsInfersTextTypeForVocabPropertyAttribute() {
+        ArrayList<Attribute> entityAttrs = new ArrayList<>();
+        entityAttrs.add(new Attribute("category", "VocabProperty", "", "2023-02-16T00:00:00Z", null, null, "urn:ngsi-ld:Category:A", false, new ArrayList<>()));
+        entityAttrs.add(new Attribute("tags", "VocabProperty", "", "2023-02-16T00:00:00Z", null, null, new JSONArray("[\"urn:ngsi-ld:Tag:1\"]"), false, new ArrayList<>()));
+        Entity entity = new Entity("someId", "someType", null, entityAttrs);
+
+        Map<String, PostgreSQLTransformer.POSTGRESQL_COLUMN_TYPES> listOfFields =
+            pgTransformer.listOfFields(entity, "", false, Collections.emptySet());
+
+        assertEquals(PostgreSQLTransformer.POSTGRESQL_COLUMN_TYPES.TEXT, listOfFields.get("category"));
+        assertEquals(PostgreSQLTransformer.POSTGRESQL_COLUMN_TYPES.TEXT, listOfFields.get("tags"));
+    }
+
+    @Test
     public void testListOfFieldsTruncatesUuidDatasetIdToFirstEightChars() {
         ArrayList<Attribute> entityAttrs = new ArrayList<>();
         entityAttrs.add(new Attribute(

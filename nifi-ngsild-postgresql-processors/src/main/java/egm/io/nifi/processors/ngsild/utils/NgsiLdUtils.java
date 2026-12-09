@@ -23,7 +23,7 @@ public class NgsiLdUtils {
     private static final Logger logger = LoggerFactory.getLogger(NgsiLdUtils.class);
 
     private static final List<String> IGNORED_KEYS_ON_ATTRIBUTES =
-        List.of("type", "value", "object", "json", "datasetId", "createdAt", "modifiedAt", "instanceId", "observedAt");
+        List.of("type", "value", "object", "json", "vocab", "datasetId", "createdAt", "modifiedAt", "instanceId", "observedAt");
     private static final List<String> IGNORED_KEYS_ON_ENTITIES =
         List.of("id", "type", "scope", "@context", "createdAt", "modifiedAt");
 
@@ -113,6 +113,8 @@ public class NgsiLdUtils {
             attrValue = value;
         } else if (ATTR_TYPE_JSON_PROPERTY.equals(attrType)) {
             attrValue = value.getJSONObject("json");
+        } else if (ATTR_TYPE_VOCAB_PROPERTY.equals(attrType)) {
+            attrValue = value.opt("vocab");
         } else if ("".equals(attrType)) {
             attrType = null;
             attrValue = null;
@@ -180,6 +182,8 @@ public class NgsiLdUtils {
             subAttrValue = value.get("value").toString();
         } else if (ATTR_TYPE_JSON_PROPERTY.equals(subAttrType)) {
             subAttrValue = value.get("json").toString();
+        } else if (ATTR_TYPE_VOCAB_PROPERTY.equals(subAttrType)) {
+            subAttrValue = value.get("vocab").toString();
         }
 
         return new Attribute(normalizeAttributeName(key), subAttrType, "", "", "", "", subAttrValue, false, null);

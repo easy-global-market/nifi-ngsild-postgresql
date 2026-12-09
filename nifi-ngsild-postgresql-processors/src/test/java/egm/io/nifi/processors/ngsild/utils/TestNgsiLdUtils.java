@@ -196,4 +196,31 @@ public class TestNgsiLdUtils {
         assertInstanceOf(JSONObject.class, metadata.getAttrValue());
         assertEquals("value", ((JSONObject) metadata.getAttrValue()).getString("key"));
     }
+
+    @Test
+    public void testVocabPropertyAttributeValueIsTheVocabField() {
+        String data = "[{" +
+            "\"id\": \"urn:ngsi-ld:Thing:001\"," +
+            "\"type\": \"Thing\"," +
+            "\"category\": {\"type\": \"VocabProperty\", \"vocab\": \"urn:ngsi-ld:Category:A\"," +
+            "  \"subCategory\": {\"type\": \"VocabProperty\", \"vocab\": \"urn:ngsi-ld:Category:B\"}}," +
+            "\"tags\": {\"type\": \"VocabProperty\", \"vocab\": [\"urn:ngsi-ld:Tag:1\", \"urn:ngsi-ld:Tag:2\"]}" +
+            "}]";
+        List<Entity> entities = NgsiLdUtils.parseNgsiLdEntities(new JSONArray(data), ExportMode.EXPANDED);
+        List<Attribute> attrs = entities.getFirst().getEntityAttrs();
+        Attribute category = attrs.stream().filter(a -> a.getAttrName().equals("category")).findFirst().orElseThrow();
+        Attribute tags = attrs.stream().filter(a -> a.getAttrName().equals("tags")).findFirst().orElseThrow();
+
+        assertEquals("VocabProperty", category.getAttrType());
+        assertEquals("urn:ngsi-ld:Category:A", category.getAttrValue());
+        // only the real sub-attribute, the "vocab" key itself must not be parsed as one
+        assertEquals(1, category.getSubAttrs().size());
+        Attribute subCategory = category.getSubAttrs().getFirst();
+        assertEquals("subcategory", subCategory.getAttrName());
+        assertEquals("urn:ngsi-ld:Category:B", subCategory.getAttrValue());
+
+        assertInstanceOf(JSONArray.class, tags.getAttrValue());
+        assertEquals("[\"urn:ngsi-ld:Tag:1\",\"urn:ngsi-ld:Tag:2\"]", tags.getAttrValue().toString());
+        assertFalse(tags.hasSubAttrs());
+    }
 }
