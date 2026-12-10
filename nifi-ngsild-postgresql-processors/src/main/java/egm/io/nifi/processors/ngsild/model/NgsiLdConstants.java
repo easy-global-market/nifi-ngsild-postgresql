@@ -13,4 +13,5 @@ public final class NgsiLdConstants {
     public static final String ATTR_TYPE_RELATIONSHIP = "Relationship";
     public static final String ATTR_TYPE_GEO_PROPERTY = "GeoProperty";
     public static final String ATTR_TYPE_JSON_PROPERTY = "JsonProperty";
+    public static final String ATTR_TYPE_VOCAB_PROPERTY = "VocabProperty";
 }
