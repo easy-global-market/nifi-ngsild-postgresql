@@ -982,6 +982,27 @@ public class TestNgsiLdToPostgreSQL {
     }
 
     @Test
+    public void vocabPropertyIsExportedAsText() throws IOException, SQLException {
+        runner.setProperty(IGNORE_EMPTY_OBSERVED_AT, "false");
+        runner.setProperty(EXPORT_MODE, ExportMode.EXPANDED);
+        runner.enqueue(loadTestFile("entity-vocabproperty.jsonld").getBytes(), Collections.emptyMap());
+
+        runner.run();
+        runner.assertAllFlowFilesTransferred(NgsiLdToPostgreSQL.REL_SUCCESS, 1);
+
+        try (final Connection connection = postgreSQLContainer.createConnection("")) {
+            checkRowCount(connection, "public", "device", 1);
+
+            ResultSet rs = connection.createStatement().executeQuery("SELECT category, tags FROM public.device");
+            assertTrue(rs.next());
+            assertEquals("urn:ngsi-ld:Category:sensor", rs.getString("category"));
+            assertEquals("[\"urn:ngsi-ld:Tag:outdoor\",\"urn:ngsi-ld:Tag:solar\"]", rs.getString("tags"));
+        } finally {
+            dropTable("public", "device");
+        }
+    }
+
+    @Test
     public void itShouldRouteToFailureForMalformedJson() {
         runner.enqueue("not valid json at all".getBytes(), Collections.emptyMap());
         runner.run();
